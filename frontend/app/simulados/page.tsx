@@ -161,6 +161,7 @@ export default function SimuladosPage() {
             borderBottom: "1px solid #e5e7eb",
           }}
         >
+          
           <div
             style={{
               display: "flex",
