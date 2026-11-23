@@ -52,8 +52,8 @@ Neste projeto, será utilizado como tecnologia de frontend, sendo responsável p
    cd backend
 
 2. Crie e ative o ambiente virtual:
-  python -m venv venv
-  venv\Scripts\activate
+  - python -m venv env
+  - venv\Scripts\activate
 
 3. Instale as dependências:
   pip install -r requirements.txt
