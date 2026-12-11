@@ -1,9 +1,14 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 
+const semAssinatura = () => () => {};
+const lerLogin = () => Boolean(localStorage.getItem("studyup_token"));
+const lerLoginNoServidor = () => false;
+
 export default function Home() {
-  const isLogged = typeof window !== "undefined" ? Boolean(window.localStorage.getItem("studyup_token")) : false;
+  const isLogged = useSyncExternalStore(semAssinatura, lerLogin, lerLoginNoServidor);
 
   return (
     <div style={{ backgroundColor: '#ffffff', minHeight: '100vh', fontFamily: 'sans-serif', color: '#333' }}>
