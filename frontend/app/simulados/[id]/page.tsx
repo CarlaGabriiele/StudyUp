@@ -5,18 +5,10 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 
 import { API_URL } from "../../lib/api";
+import Carregando from "../../components/Carregando";
+import { parseAlternativas, type Questao } from "../../lib/questoes";
+import { formatarTempo } from "../../lib/formatar";
 const SEGUNDOS_POR_QUESTAO = 180; // 3 minutos por questão, já que o simulado não define uma duração própria
-
-type Alternativa = { letra: string; texto: string };
-
-type Questao = {
-  id: number;
-  enunciado: string;
-  alternativas: string;
-  resposta_correta: string;
-  nivel_dificuldade: string;
-  disciplina: string;
-};
 
 type Simulado = {
   id: number;
@@ -41,27 +33,6 @@ type ResultadoSimulado = {
   tempo_total_segundos: number;
   detalhes: DetalheResposta[];
 };
-
-// Converte "A) H2O, B) CO2, C) O2" em [{ letra: "A", texto: "H2O" }, ...]
-function parseAlternativas(bruto: string): Alternativa[] {
-  const regex = /([A-Za-z])\)\s*([\s\S]*?)(?=(?:,\s*[A-Za-z]\))|$)/g;
-  const alternativas: Alternativa[] = [];
-  let match;
-  while ((match = regex.exec(bruto)) !== null) {
-    const texto = match[2].trim().replace(/,+$/, "").trim();
-    if (texto) {
-      alternativas.push({ letra: match[1].toUpperCase(), texto });
-    }
-  }
-  return alternativas;
-}
-
-function formatarTempo(totalSegundos: number): string {
-  const seguro = Math.max(0, totalSegundos);
-  const minutos = Math.floor(seguro / 60);
-  const segundos = seguro % 60;
-  return `${String(minutos).padStart(2, "0")}:${String(segundos).padStart(2, "0")}`;
-}
 
 export default function SimuladoPage() {
   const router = useRouter();
@@ -286,11 +257,7 @@ export default function SimuladoPage() {
   }
 
   if (carregando) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif", color: "#64748b" }}>
-        A carregar...
-      </div>
-    );
+    return <Carregando />;
   }
 
   if (erro) {
@@ -453,7 +420,7 @@ export default function SimuladoPage() {
         )}
 
         {/* CARD DA QUESTÃO */}
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "14px", padding: "24px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
+        <div className="cartao" style={{ padding: "24px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "14px", gap: "12px" }}>
             <p style={{ margin: 0, fontSize: "0.78rem", fontWeight: 700, color: "#94a3b8" }}>
               QUESTÃO {indiceAtual + 1} DE {questoes.length}
@@ -514,7 +481,7 @@ export default function SimuladoPage() {
         </div>
 
         {/* NAVEGAÇÃO FLUIDA ENTRE QUESTÕES */}
-        <div style={{ backgroundColor: "#ffffff", borderRadius: "14px", padding: "18px 22px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div className="cartao" style={{ padding: "18px 22px", display: "flex", flexDirection: "column", gap: "14px" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             {questoes.map((questao, indice) => {
               const respondida = respostas[questao.id] !== undefined;
